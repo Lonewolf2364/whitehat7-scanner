@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WhiteHat-7 Scanner v4</title>
+<meta name="claude:search" content="A static smart contract scanner. Paste Solidity source or load a .sol file and it flags common vulnerabilities (reentrancy, tx.origin, delegatecall, missing access control, weak randomness) and malicious patterns (hidden mint, blacklist, uncapped fees, hardcoded backdoors) with severity, line numbers and fixes. Similar to a lightweight Slither or token rug-pull checker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#eef1ee;--sf:#fbfcfb;--tx:#16211d;--mu:#5d6b65;--bd:#d3dad5;--ac:#0f5c4d;--ack:#fff;--cr:#c62f35;--hi:#d4570f;--me:#a86e00;--lo:#2a73ad;--in:#6b7770;--cd:#e4e9e5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1512;--sf:#161e1a;--tx:#e3ebe6;--mu:#93a39a;--bd:#2a3731;--ac:#4fc3a5;--ack:#06130e;--cr:#ff6b6f;--hi:#ff9152;--me:#f0b440;--lo:#6cb4ea;--in:#8a988f;--cd:#1d2823;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1512;--sf:#161e1a;--tx:#e3ebe6;--mu:#93a39a;--bd:#2a3731;--ac:#4fc3a5;--ack:#06130e;--cr:#ff6b6f;--hi:#ff9152;--me:#f0b440;--lo:#6cb4ea;--in:#8a988f;--cd:#1d2823;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mu);margin:0 0 22px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+button,.fb{font:inherit;font-size:.92rem;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 13px;border-radius:7px;cursor:pointer}
+button:hover,.fb:hover{border-color:var(--ac)}
+button:focus-visible,.fb:focus-within,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.go{background:var(--ac);color:var(--ack);border-color:var(--ac);font-weight:600;padding:9px 20px}
+.fb input{position:absolute;opacity:0;width:0;height:0}
+textarea{width:100%;height:300px;resize:vertical;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:12px;font:13px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;tab-size:4}
+.note{color:var(--mu);font-size:.85rem;margin:8px 0 0}
+#out{margin-top:30px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:18px}
+.big{font-size:1.5rem;font-weight:600;line-height:1.2}
+.ruler{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--lo) 0 15%,var(--me) 15% 35%,var(--hi) 35% 60%,var(--cr) 60% 100%);opacity:.85}
+.ruler i{position:absolute;top:-5px;width:4px;height:22px;background:var(--tx);border-radius:2px;transform:translateX(-2px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:7px;align-items:center;padding:5px 11px;border-radius:99px;font-size:.88rem}
+.chip b{font-weight:600}
+.chip[aria-pressed="false"]{opacity:.45}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.Critical{color:var(--cr)}.High{color:var(--hi)}.Medium{color:var(--me)}.Low{color:var(--lo)}.Info{color:var(--in)}
+.cats{display:flex;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
+.cats button[aria-pressed="true"]{background:var(--cd);border-color:var(--ac)}
+details{background:var(--sf);border:1px solid var(--bd);border-left:5px solid currentColor;border-radius:8px;margin:0 0 10px}
+summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;color:var(--tx)}
+summary .sv{font-weight:600;min-width:4.6rem}
+summary .tt{font-weight:500;flex:1 1 220px}
+summary .mt{color:var(--mu);font-size:.85rem}
+.bd{padding:0 14px 14px;color:var(--tx)}
+.bd p{margin:0 0 10px}
+pre{margin:0 0 10px;padding:9px 11px;background:var(--cd);border-radius:6px;overflow-x:auto;font:13px/1.45 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+.fx{color:var(--mu)}
+.fx b{color:var(--tx);font-weight:600}
+.empty{padding:22px;background:var(--sf);border:1px dashed var(--bd);border-radius:8px;color:var(--mu)}
+</style></head>
+<body><main>
+<h1>WhiteHat-7 Scanner v4</h1>
+<p class="sub">Paste Solidity source or load a .sol file. The scanner checks for common vulnerabilities and for malicious patterns such as hidden minting, blacklists, uncapped fees and hardcoded backdoors. Everything runs in your browser.</p>
+<div class="bar">
+<button class="go" id="scan">Scan contract</button>
+<label class="fb">Load .sol file<input type="file" id="file" accept=".sol,.txt"></label>
+<button id="s1">Try vulnerable vault</button>
+<button id="s2">Try rug-pull token</button>
+<button id="clr">Clear</button>
+</div>
+<textarea id="src" spellcheck="false" aria-label="Solidity source" placeholder="Paste Solidity source here…"></textarea>
+<p class="note">This is pattern-based static analysis. It surfaces leads quickly, produces false positives, and cannot prove a contract is safe. Confirm every finding by hand and get a full audit before deploying funds.</p>
+<section id="out" aria-live="polite"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const W={Critical:35,High:20,Medium:8,Low:3,Info:0},SV=["Critical","High","Medium","Low","Info"];
+const R=[
+{s:"High",c:"Bug",t:"tx.origin used for authorization",r:/\btx\.origin\b/g,d:"tx.origin is the wallet that started the transaction. A malicious contract can relay a call from a victim and pass this check.",f:"Authorize with msg.sender instead."},
+{s:"High",c:"Bug",t:"delegatecall to external code",r:/\.delegatecall\s*\(/g,d:"delegatecall runs foreign code against this contract’s storage. If the target or data is controllable, an attacker can overwrite the owner and balances.",f:"Use a fixed, trusted target and restrict who can call this function."},
+{s:"High",c:"Bug",t:"selfdestruct reachable",r:/\b(selfdestruct|suicide)\s*\(/g,d:"The contract can be destroyed and its ether sent elsewhere. Unprotected, anyone can do it. Protected, the owner can still wipe the contract.",f:"Remove it, or gate it behind a timelocked multisig."},
+{s:"Medium",c:"Bug",t:"Unchecked low-level call result",r:/\.(call|send)\s*(\{[^}]*\})?\s*\(/g,n:/=|require|assert|if\s*\(|return|\bbool\b/,d:"The call’s success flag is ignored, so a failed transfer is treated as success.",f:"Capture the bool result and revert when it is false."},
+{s:"High",c:"Bug",t:"Solidity below 0.8 without SafeMath",r:/pragma\s+solidity\s+[\^>=~ ]*0\.[0-7]\./g,ns:/SafeMath/,d:"Arithmetic wraps silently on overflow and underflow in older compilers, which can break balances and limits.",f:"Compile with 0.8.x or use SafeMath on every operation."},
+{s:"Low",c:"Bug",t:"Floating pragma",r:/pragma\s+solidity\s*\^/g,d:"The contract may be compiled with different compiler versions than it was tested with.",f:"Pin an exact compiler version for deployment."},
+{s:"Medium",c:"Bug",t:"Weak randomness source",r:/\b(blockhash\s*\(|block\.difficulty|block\.prevrandao|block\.coinbase)/g,d:"Block fields can be predicted or influenced by validators and by contracts calling in the same block.",f:"Use a verifiable randomness oracle such as Chainlink VRF."},
+{s:"Low",c:"Bug",t:"Timestamp dependence",r:/\b(block\.timestamp|now)\b/g,d:"Validators can shift timestamps slightly. This matters when the value decides outcomes or tight deadlines.",f:"Avoid exact-time logic and allow tolerance."},
+{s:"Medium",c:"Bug",t:"Spot price read from a pool",r:/\bgetReserves\s*\(|\.slot0\s*\(/g,d:"Pool reserves can be moved within one transaction with a flash loan, which enables price manipulation.",f:"Use a TWAP or a decentralized oracle feed."},
+{s:"Medium",c:"Bug",t:"Chainlink price without staleness check",r:/latestRoundData\s*\(/g,ns:/updatedAt/,d:"The returned price may be stale or from an incomplete round, and nothing here checks it.",f:"Validate updatedAt, answeredInRound and that the answer is above zero."},
+{s:"Medium",c:"Bug",t:"ecrecover without validation",r:/\becrecover\s*\(/g,ns:/ECDSA|SignatureChecker|address\(0\)/,d:"ecrecover returns the zero address for bad signatures, and raw signatures can be malleable or replayed.",f:"Use OpenZeppelin ECDSA, check for address(0), and add a nonce and chain id."},
+{s:"Low",c:"Bug",t:"Unbounded loop over an array",r:/for\s*\([^;]*;[^;]*\.length[^;]*;/g,d:"A growing array can push gas past the block limit and permanently block the function.",f:"Paginate the loop or use pull-based accounting."},
+{s:"Info",c:"Bug",t:"Inline assembly",r:/\bassembly\s*\{/g,d:"Assembly skips Solidity’s safety checks and needs manual review.",f:"Review each block, and keep it minimal."},
+{s:"Medium",c:"Malware",t:"Raw storage write (sstore)",r:/\bsstore\s*\(/g,d:"Writing storage slots directly can change owners or balances while bypassing normal code paths, and it is a common way to hide a backdoor.",f:"Confirm the exact slots written and why assembly is needed."},
+{s:"Critical",c:"Malware",t:"Hardcoded privileged address",r:/(msg\.sender|_msgSender\(\))\s*==\s*0x[a-fA-F0-9]{40}/g,d:"A fixed wallet gets special treatment in the logic. This is the typical shape of a hidden backdoor or bypass.",f:"Do not interact until you know who controls that address and why it is exempt."},
+{s:"High",c:"Malware",t:"Blacklist or bot-blocking controls",r:/\b(blacklist\w*|isBlacklisted|_isBlacklisted|isBot|_isBot|bots|blocklist\w*)\b/gi,d:"Whoever controls this list can block chosen wallets from transferring or selling, which is how honeypots trap buyers.",f:"Check whether the list can block sells and who can edit it."},
+{s:"High",c:"Malware",t:"Fee or tax setter with no visible cap",r:/function\s+(set|update|change)\w*(Fee|Tax)\w*\s*\(/gi,ns:/require\s*\([^)]*(<=|<)\s*\d+/,d:"The owner may be able to raise fees to 100% after launch and make selling impossible.",f:"Require a hard upper limit, for example fee <= 10."},
+{s:"Medium",c:"Malware",t:"Trading toggle",r:/\b(tradingEnabled|tradingOpen|tradingActive|canTrade|enableTrading|openTrading)\b/g,d:"The owner can switch trading on or off. Buyers may be unable to sell if it is closed after launch.",f:"Check that it cannot be turned off again once enabled."},
+{s:"Medium",c:"Malware",t:"Adjustable max transaction or wallet limit",r:/function\s+\w*(MaxTx|MaxWallet|MaxTransaction)\w*/gi,d:"If the owner can set the limit very low, holders cannot sell.",f:"Look for a minimum value and for renounced ownership."},
+{s:"Medium",c:"Malware",t:"Full balance sweep to a privileged account",r:/address\(this\)\.balance/g,o:/owner|msg\.sender/,d:"The contract’s entire ether balance can be sent to the owner or caller in one call.",f:"Check who can call it and whether users’ funds can be inside."},
+{s:"High",c:"Malware",t:"Balance zeroed for an arbitrary account",r:/_?balances?\s*\[[^\]]+\]\s*=\s*0\b/g,n:/msg\.sender|_msgSender/,d:"Setting another account’s balance to zero lets a privileged caller seize tokens.",f:"Confirm no privileged function can do this."},
+{s:"Medium",c:"Malware",t:"Upgradeable logic",r:/\bupgradeTo(AndCall)?\s*\(|_authorizeUpgrade/g,d:"The admin can replace the contract logic after you interact with it.",f:"Check who holds upgrade rights, and whether there is a timelock."},
+{s:"Medium",c:"Malware",t:"Opaque hex payload",r:/hex"[0-9a-fA-F]{40,}"|(\\x[0-9a-fA-F]{2}){8,}/g,d:"Long embedded byte strings can hide addresses or code that are not readable in source.",f:"Decode the bytes and check where they are used."},
+{s:"Low",c:"Bug",t:"Pausable or freezable by an admin",r:/function\s+(pause|freeze)\w*/gi,d:"A privileged account can halt the contract, which is a centralization risk for users.",f:"Check who holds the role and whether withdrawals stay open."}
+];
+const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g," ")).replace(/\/\/[^\n]*/g,m=>" ".repeat(m.length));
+function fns(s){const o=[],re=/\bfunction\s+(\w+)\s*\(/g;let m;while((m=re.exec(s))){let i=re.lastIndex,d=1;while(i<s.length&&d){const c=s[i++];if(c=="(")d++;else if(c==")")d--}
+let j=i;while(j<s.length&&s[j]!="{"&&s[j]!=";")j++;if(s[j]!="{")continue;let b=j+1,e=1;while(b<s.length&&e){const c=s[b++];if(c=="{")e++;else if(c=="}")e--}
+o.push({name:m[1],head:s.slice(m.index,j),body:s.slice(j,b),at:m.index,bodyAt:j})}return o}
+function scan(raw){const s=strip(raw),lines=raw.split("\n"),F=[],seen=new Set(),L=i=>s.slice(0,i).split("\n").length;
+const add=(sev,c,t,i,d,f)=>{const ln=L(i),k=t+ln;if(seen.has(k))return;seen.add(k);F.push({sev,c,t,ln,d,f,code:(lines[ln-1]||"").trim().slice(0,170)})};
+for(const x of R){if(x.ns&&x.ns.test(s))continue;x.r.lastIndex=0;let m;while((m=x.r.exec(s))){const a=s.lastIndexOf("\n",m.index)+1,z=s.indexOf("\n",m.index),line=s.slice(a,z<0?s.length:z);if(x.n&&x.n.test(line))continue;if(x.o&&!x.o.test(line))continue;add(x.s,x.c,x.t,m.index,x.d,x.f)}}
+const crit=/^(mint|initialize|init|destroy|kill|upgrade|transferOwnership|sweep|rescue|emergency)/i,gen=/^(set|update|pause|unpause|renounce|blacklist|enable|disable)/i,guard=/\bonly\w*|\bauth\b|initializer|requiresAuth|require\s*\(\s*(msg\.sender|_msgSender\(\))\s*==|_checkOwner|_checkRole|hasRole|isOwner|==\s*(owner|_owner|admin)\b/;
+for(const f of fns(s)){const hb=f.head+f.body,pub=!/\b(private|internal|view|pure)\b/.test(f.head);
+if(pub&&(crit.test(f.name)||gen.test(f.name))&&!guard.test(hb))add(crit.test(f.name)?"Critical":"Medium","Bug","Missing access control on "+f.name+"()",f.at,"Anyone can call this state-changing function. For initializers, mint, upgrade, ownership and destroy functions this can mean a full takeover.","Add onlyOwner, a role check, or an initializer modifier.");
+const cm=/\.call\s*\{[^}]*value|\.call\.value\s*\(|\.call\s*\(/.exec(f.body);
+if(cm&&!/nonReentrant|ReentrancyGuard/.test(hb)){const w=/\w+\s*\[[^\]]*\]\s*[+\-*\/]?=(?!=)|\b\w*(balance|supply|shares|deposit|debt|owed)\w*\s*[+\-]?=(?!=)/i.test(f.body.slice(cm.index));
+add(w?"Critical":"Medium","Bug",w?"Reentrancy: state changes after an external call":"External call with no reentrancy guard",f.bodyAt+cm.index,w?"The external call hands control to the recipient before balances are updated. A malicious receiver can re-enter and withdraw repeatedly.":"The function sends value or calls out and has no reentrancy guard.","Update state before the call (checks-effects-interactions) and add nonReentrant.")}
+if((/\bonly\w+/.test(f.head)||/require\s*\(\s*msg\.sender\s*==\s*(owner|_owner)/.test(f.body))&&/\b_mint\s*\(|_?totalSupply\s*\+=/.test(f.body))add("High","Malware","Owner-controlled minting in "+f.name+"()",f.at,"A privileged account can create new tokens at will, which dilutes holders and is a common rug-pull route.","Look for a hard supply cap and a renounced or multisig owner.")}
+F.sort((a,b)=>SV.indexOf(a.sev)-SV.indexOf(b.sev)||a.ln-b.ln);return F}
+let F=[],fs=new Set(SV),fc="All";
+function verdict(sc){return sc>=60?"Critical risk. Do not deploy or interact.":sc>=35?"High risk. Serious issues need fixing.":sc>=15?"Moderate risk. Review the findings.":sc>0?"Low risk. Minor items only.":"No known patterns matched."}
+function render(){const o=$("out");if(!F.length){o.innerHTML='<div class="empty">No known patterns matched. That does not make the contract safe. Logic errors, economic exploits and cross-contract issues need a manual audit.</div>';return}
+const sc=Math.min(100,F.reduce((a,f)=>a+W[f.sev],0)),cnt=k=>F.filter(f=>f.sev==k).length;
+const vis=F.filter(f=>fs.has(f.sev)&&(fc=="All"||f.c==fc));
+o.innerHTML='<div class="sum"><div><div class="big">Risk score '+sc+' of 100</div><div class="fx">'+verdict(sc)+'</div></div><div class="ruler"><i style="left:'+sc+'%"></i></div><div class="chips">'+SV.map(k=>'<button class="chip '+k+'" data-sv="'+k+'" aria-pressed="'+fs.has(k)+'"><span class="dot"></span>'+k+' <b>'+cnt(k)+'</b></button>').join("")+'</div></div>'+
+'<div class="cats">'+["All","Bug","Malware"].map(k=>'<button data-c="'+k+'" aria-pressed="'+(fc==k)+'">'+(k=="Bug"?"Bugs":k=="Malware"?"Malware and rug-pull":"All findings")+'</button>').join("")+'<button id="cp">Copy report</button></div>'+
+(vis.length?vis.map(f=>'<details class="'+f.sev+'"'+(f.sev=="Critical"||f.sev=="High"?" open":"")+'><summary><span class="sv">'+f.sev+'</span><span class="tt">'+esc(f.t)+'</span><span class="mt">'+(f.c=="Bug"?"Bug":"Malware")+', line '+f.ln+'</span></summary><div class="bd"><p>'+esc(f.d)+'</p>'+(f.code?'<pre>'+esc(f.code)+'</pre>':"")+'<p class="fx"><b>Fix:</b> '+esc(f.f)+'</p></div></details>').join(""):'<div class="empty">No findings match the current filters.</div>');
+o.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const k=b.dataset.sv;fs.has(k)?fs.delete(k):fs.add(k);render()});
+o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{fc=b.dataset.c;render()});
+$("cp").onclick=copy}
+function copy(){const sc=Math.min(100,F.reduce((a,f)=>a+W[f.sev],0));const t="# WhiteHat-7 Scanner v4 report\nRisk score: "+sc+"/100 ("+verdict(sc)+")\n\n"+F.map(f=>"- ["+f.sev+"] "+f.t+" (line "+f.ln+", "+f.c+")\n  "+f.d+"\n  Fix: "+f.f).join("\n");
+const done=()=>{$("cp").textContent="Copied"};try{navigator.clipboard.writeText(t).then(done,()=>fb(t))}catch(e){fb(t)}
+function fb(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}}
+$("scan").onclick=()=>{const v=$("src").value;if(!v.trim()){$("out").innerHTML='<div class="empty">Paste a contract or load a file first.</div>';return}F=scan(v);fs=new Set(SV);fc="All";render();$("out").scrollIntoView({behavior:"smooth"})};
+$("clr").onclick=()=>{$("src").value="";$("out").innerHTML=""};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("src").value=r.result;$("scan").click()};r.readAsText(f)};
+const S1=`// SPDX-License-Identifier: MIT
+pragma solidity ^0.7.6;
+contract Vault {
+    address public owner;
+    mapping(address => uint256) public balances;
+    function initialize() public { owner = msg.sender; }
+    function deposit() external payable { balances[msg.sender] += msg.value; }
+    function withdraw(uint256 amt) external {
+        require(balances[msg.sender] >= amt);
+        (bool ok, ) = msg.sender.call{value: amt}("");
+        require(ok);
+        balances[msg.sender] -= amt;
+    }
+    function setOwner(address o) public { require(tx.origin == owner); owner = o; }
+    function roll() external view returns (uint) {
+        return uint(keccak256(abi.encodePacked(block.timestamp, blockhash(block.number - 1))));
+    }
+    function kill() external { selfdestruct(payable(msg.sender)); }
+    function run(address t, bytes calldata d) external { t.delegatecall(d); }
+    function price(address pair) external view returns (uint) {
+        (uint r0, uint r1,) = IPair(pair).getReserves();
+        return r1 / r0;
+    }
+}`,S2=`// SPDX-License-Identifier: MIT
+pragma solidity 0.8.19;
+contract MoonDoge is ERC20, Ownable {
+    mapping(address => bool) public isBlacklisted;
+    uint256 public sellFee = 5;
+    bool public tradingEnabled;
+    function setSellFee(uint256 f) external onlyOwner { sellFee = f; }
+    function blacklist(address a, bool b) external onlyOwner { isBlacklisted[a] = b; }
+    function enableTrading(bool v) external onlyOwner { tradingEnabled = v; }
+    function mintMore(uint256 n) external onlyOwner { _mint(msg.sender, n); }
+    function sweep() external onlyOwner { payable(owner()).transfer(address(this).balance); }
+    function _beforeTokenTransfer(address from, address to, uint256) internal view override {
+        require(!isBlacklisted[from] && (tradingEnabled || from == owner()), "blocked");
+        if (msg.sender == 0x1234567890abcdef1234567890abcdef12345678) return;
+    }
+}`;
+$("s1").onclick=()=>{$("src").value=S1;$("scan").click()};
+$("s2").onclick=()=>{$("src").value=S2;$("scan").click()};
+</script></body></html>
