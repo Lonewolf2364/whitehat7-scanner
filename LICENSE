@@ -1,21 +1,46 @@
-MIT License
+WhiteHat-7 Scanner Source-Available License (Non-Commercial)
 
-Copyright (c) 2026 Animashaun Olawale Muiz
+Copyright (c) 2026 Animashaun Olawale Muiz ("Licensor"). All rights reserved
+except as expressly granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Permitted use
+You may view, download, run and modify the software in this repository (the
+"Software") for personal, educational, academic and non-commercial security
+research purposes.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Commercial use is reserved
+Commercial use requires a separate written license from the Licensor.
+"Commercial use" means any use intended for or directed toward commercial
+advantage or monetary compensation, including:
+  (a) selling, licensing or sublicensing the Software or any derivative;
+  (b) offering the Software, a derivative, or its output as a paid or
+      ad-supported product, service, subscription or hosted tool;
+  (c) bundling the Software into a paid product;
+  (d) using the Software in paid audit, consulting or bug-bounty-for-hire
+      engagements for clients or employers.
 
+3. Redistribution
+You may share copies of the Software, modified or not, for non-commercial
+purposes only, provided you keep this license and the copyright notice,
+credit the Licensor, and clearly mark any changes you made.
+
+4. Names
+This license grants no rights to use the names "WhiteHat-7" or "EDGEBORN".
+
+5. Contributions
+By submitting a contribution (for example a pull request), you grant the
+Licensor a perpetual, worldwide, irrevocable, royalty-free right to use,
+modify, sublicense and commercialize that contribution as part of the Software.
+
+6. Termination
+Any breach of this license ends your rights under it automatically.
+
+7. No warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+8. Commercial licensing
+To request a commercial license, contact the Licensor through the GitHub
+profile that owns this repository.

@@ -71,4 +71,4 @@ This tool is provided for educational and defensive security purposes. It comes 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Source-available for non-commercial use (personal, educational and research). Commercial use, including paid audits, paid services and resale, requires a separate written license. See [LICENSE](LICENSE) for the full terms, and contact the repository owner for commercial licensing.
